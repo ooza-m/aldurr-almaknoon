@@ -52,6 +52,28 @@ test('halting audio clears media buffering callbacks',async()=>{
 test('source references include fresh audio module version',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const base=path.join(__dirname,'..');
- assert.match(fs.readFileSync(path.join(base,'mushaf.html'),'utf8'),/reader-audio\.js\?v=90/);
- assert.match(fs.readFileSync(path.join(base,'sw.js'),'utf8'),/reader-audio\.js\?v=90/);
+ assert.match(fs.readFileSync(path.join(base,'mushaf.html'),'utf8'),/reader-audio\.js\?v=211/);
+ assert.match(fs.readFileSync(path.join(base,'sw.js'),'utf8'),/reader-audio\.js\?v=211/);
+});
+
+test('a finished ayah immediately advances across separate preloaded audio files',async()=>{
+ const {p,audio}=player();
+ p.queue=['1:1','1:2'];
+ p.plan=new Map([['1:1',{src:'blob:first',from:0,to:null,chapter:false}],['1:2',{src:'blob:second',from:0,to:null,chapter:false}]]);
+ await p.playIndex(0);
+ audio.currentTime=audio.duration;
+ audio.onended();
+ assert.equal(p.index,1);
+ assert.equal(audio.src,'blob:second');
+ p.stop();
+});
+test('end-of-file advances even when the final audio status was buffering',async()=>{
+ const {p,audio}=player();
+ p.queue=['1:1','1:2'];
+ p.plan=new Map([['1:1',{src:'blob:first',from:0,to:null,chapter:false}],['1:2',{src:'blob:second',from:0,to:null,chapter:false}]]);
+ await p.playIndex(0);
+ audio.onwaiting();
+ audio.onended();
+ assert.equal(p.index,1);
+ p.stop();
 });
