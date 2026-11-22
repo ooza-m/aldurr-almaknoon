@@ -2154,6 +2154,9 @@ function reviewDayIndexV196(){
 }
 function nearReviewProgressV196(p,day=todayKey()){
  const first=firstMemDateV62(p);
+ // Al-Fatihah: permanently reviewed on every calendar day after being memorized;
+ // no quota, overdue count, or 30-day graduation requirement.
+ if(+p===1&&first)return {phase:'special',completed:30,remaining:0,firstMemDate:first,doneToday:true,due:false,missed:0,overdueDays:0,farFrom:null,lastReview:day};
  if(!first)return{phase:'unseen',completed:0,remaining:30,firstMemDate:null,doneToday:false,due:false};
  const age=Math.max(0,daysBetween(first,day));
  const valid=(reviewDayIndexV196()[+p]||[]).filter(d=>d>first&&d<=day);
@@ -2170,7 +2173,7 @@ function nearReviewProgressV196(p,day=todayKey()){
   projectedCompletion:remaining?addDaysKeyV62(day,remaining):completedOn,
   overdueDays:age>=1&&!doneToday?Math.max(0,daysBetween(lastReview||first,day)-1):0};
 }
-function completeReviewTodayV62(p,day=todayKey()){return (reviewDayIndexV196()[+p]||[]).includes(day);}
+function completeReviewTodayV62(p,day=todayKey()){return (+p===1&&!!firstMemDateV62(1))||(reviewDayIndexV196()[+p]||[]).includes(day);}
 function ensurePageSchedV62(p){
  S.pageReviewSched=S.pageReviewSched||{};
  const first=firstMemDateV62(p);if(!first)return null;
@@ -2186,6 +2189,7 @@ function lastManualReviewDateV111(p,first){
 function reviewEngineStateV62(p){
  const v=nearReviewProgressV196(p);
  if(!v.firstMemDate)return{phase:'unseen',due:false,firstMemDate:null};
+ if(v.phase==='special')return {phase:'special',due:false,doneToday:true,firstMemDate:v.firstMemDate,nextDue:null,overdueDays:0};
  const schedule=ensurePageSchedV62(p);
  if(v.phase==='near')return{phase:'near',day:v.completed,completed:v.completed,remaining:v.remaining,
   missed:v.missed,projectedCompletion:v.projectedCompletion,due:v.due,doneToday:v.doneToday,
@@ -2214,7 +2218,7 @@ function fixationPagesV50(){return [];} // legacy name kept for old callers; no 
 function reviewBucketsV50(){
  const near=[],far=[],firsts=firstMemDateMapV50();
  for(const [key,first] of Object.entries(firsts)){
-  const p=+key,st=reviewEngineStateV62(p);
+  const p=+key;if(p===1)continue;const st=reviewEngineStateV62(p);
   const row={p,days:st.overdueDays||0,due:st.nextDue,doneToday:!!st.doneToday};
   if(st.phase==='near'&&st.due)near.push(row);
   else if(st.phase==='far'&&(st.due||st.doneToday))far.push(row);
@@ -2227,7 +2231,7 @@ function reviewBucketsV50(){
 /* v177 — far review completion is based on distinct pages within a fixed window. */
 function farCycleStateV177(day=todayKey()){
  const firsts=firstMemDateMapV50(),duration=farCycleDaysV111();
- const pool=Object.keys(firsts).map(Number).filter(p=>nearReviewProgressV196(p,day).phase==='far');
+ const pool=Object.keys(firsts).map(Number).filter(p=>p!==1&&nearReviewProgressV196(p,day).phase==='far');
  if(!pool.length)return {pool:[],covered:new Set(),today:new Set(),remaining:[],todayDone:0,target:0,start:day,end:day,cycleComplete:true};
  const eligible=new Map(pool.map(p=>[p,nearReviewProgressV196(p,day).farFrom]));
  const earliest=[...eligible.values()].sort()[0];
@@ -2354,12 +2358,20 @@ function archivedWeeklyGoalV138(start){
  const x=S.weeklyGoalHistory?.[start];
  return x&&Number.isInteger(+x.goal)&&+x.goal>=0?+x.goal:null;
 }
+function memorizationDaysV211(){
+ const days=S.memorizationDays;
+ return Array.isArray(days)?[...new Set(days.map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6))]:[1,2,3,4];
+}
+function memorizationPausedV211(day=todayKey()){
+ const stop=S.memorizationPause;
+ return !!(stop&&stop.enabled&&(!stop.until||day<=stop.until));
+}
 function weeklyMemorizationV135(date=todayKey()){
  const configured=Number(S.weeklyMemGoal);
  const goal=Math.max(0,Math.min(80,Number.isFinite(configured)?Math.floor(configured):3));
  const weekday=new Date(date+'T12:00:00').getDay();
  const start=addDaysKeyV62(date,-((weekday+6)%7)),end=addDaysKeyV62(start,6);
- const active=[1,2,3,4],todayPages=new Set(),completed=new Set();
+ const active=memorizationDaysV211(),todayPages=new Set(),completed=new Set();
  const addPage=(p,day)=>{p=+p;if(Number.isInteger(p)&&p>=1&&p<=604){completed.add(p);if(day===date)todayPages.add(p);}};
  (S.logs||[]).filter(x=>x.date>=start&&x.date<=end).forEach(log=>(log.memList||[]).forEach(x=>{
   const range=validSurahEntryRangeV208(x);
@@ -2375,7 +2387,7 @@ function weeklyMemorizationV135(date=todayKey()){
  // from the separate weekly progress goal.
  const configuredDaily=Number(S.goal?.pages);
  const dailyGoal=Number.isInteger(configuredDaily)&&configuredDaily>=1&&configuredDaily<=20?configuredDaily:1;
- const dayTarget=(reviewWeekModeV126()==='daily'||active.includes(weekday))
+ const dayTarget=(!memorizationPausedV211(date)&&active.includes(weekday))
   ?Math.max(todayDone,dailyGoal):0;
  return {goal,dayTarget,dailyGoal,done:completed.size,todayDone,remaining,start,daysLeft};
 }
@@ -3111,13 +3123,17 @@ function renderVerseErrorAnalysisV141(){
 }
 function renderStudyPlanSettingsV134(){
  const host=document.getElementById('studyPlanSettingsV134');if(!host)return;
- const capacity=reviewCapacityV123(),mode=reviewWeekModeV126(),focus=reviewWeaknessModeV133(),goal=Math.max(1,+(S.goal&&S.goal.pages)||1);
+ const capacity=reviewCapacityV123(),mode=reviewWeekModeV126(),focus=reviewWeaknessModeV133(),goal=Math.max(1,+(S.goal&&S.goal.pages)||1),memDays=memorizationDaysV211(),memPause=S.memorizationPause||{};
  const select=(id,options,value)=>'<select id="'+id+'" style="padding:7px;border:1px solid var(--line);border-radius:9px;max-width:100%">'+options.map(x=>'<option value="'+x[0]+'" '+(String(x[0])===String(value)?'selected':'')+'>'+x[1]+'</option>').join('')+'</select>';
  host.innerHTML='<details><summary style="cursor:pointer;font-weight:700">إعدادات خطة الحفظ والمراجعة</summary>'+
  '<p class="hint">تُطبّق الإعدادات على الخطة الحالية دون حذف الإنجازات أو تغيير مواعيد الاستحقاق الأصلية.</p>'+
  '<div style="display:grid;gap:11px;margin-top:12px">'+
  '<label style="display:grid;gap:5px">نصاب الحفظ الجديد (وجه/يوم) <input type="number" id="studyNewGoalV134" min="1" max="20" value="'+goal+'" style="width:95px;padding:7px;border:1px solid var(--line);border-radius:9px"></label>'+
  '<label style="display:grid;gap:5px">هدف الحفظ الأسبوعي (وجه) <input type="number" id="studyWeeklyGoalV135" min="0" max="80" value="'+weeklyMemorizationV135().goal+'" style="width:95px;padding:7px;border:1px solid var(--line);border-radius:9px"></label><p class="hint">أُنجز هذا الأسبوع: '+weeklyMemorizationV135().done+' من '+weeklyMemorizationV135().goal+' أوجه · المتبقي '+weeklyMemorizationV135().remaining+' · نصاب اليوم '+weeklyMemorizationV135().dayTarget+'. الهدف الأسبوعي للمتابعة فقط، ولا يزيد النصاب اليومي المحدد.</p>'+
+ '<fieldset style="border:1px solid var(--line);border-radius:12px;padding:12px"><legend style="font-weight:700;padding:0 5px">أيام الحفظ الجديد</legend><div style="display:flex;gap:9px;flex-wrap:wrap">'+[['الأحد',0],['الاثنين',1],['الثلاثاء',2],['الأربعاء',3],['الخميس',4],['الجمعة',5],['السبت',6]].map(([name,d])=>'<label style="display:flex;align-items:center;gap:4px"><input type="checkbox" data-memorization-day-v211="'+d+'" '+(memDays.includes(d)?'checked':'')+'>'+name+'</label>').join('')+'</div></fieldset>'+
+ '<label style="display:flex;align-items:center;gap:9px"><input type="checkbox" id="studyMemPauseV211" '+(memorizationPausedV211()?'checked':'')+'>إيقاف الحفظ الجديد مؤقتًا</label>'+
+ '<label style="display:grid;gap:5px">استئناف الحفظ تلقائيًا بعد تاريخ (اختياري) <input id="studyMemPauseUntilV211" type="date" value="'+(memPause.until||'')+'" style="padding:7px;border:1px solid var(--line);border-radius:9px;max-width:210px"></label>'+
+ '<p class="hint">يمكن الاستمرار في المراجعة أثناء إيقاف الحفظ. سورة الفاتحة تُعدّ مراجَعة يوميًا بعد تسجيل حفظها، ولا تدخل في نصاب المراجعات.</p>'+
  '<label style="display:grid;gap:5px">طاقة المراجعة اليومية '+select('studyCapacityV134',[5,10,15,20,30,40,60].map(n=>[n,n+' وجهًا']),capacity)+'</label>'+
  '<label style="display:grid;gap:5px">نظام الأسبوع '+select('studyWeekV134',[['halaqa','الاثنين–الخميس: حفظ ومراجعة، الجمعة اختبار، السبت والأحد استدراك'],['daily','مراجعة متساوية يوميًا']],mode)+'</label>'+
  '<label style="display:grid;gap:5px">تركيز الأولويات '+select('studyFocusV134',[['balanced','متوازن'],['weak-first','الضعف المتكرر أولًا'],['due-first','المستحق اليوم أولًا']],focus)+'</label>'+
@@ -3130,6 +3146,9 @@ function renderStudyPlanSettingsV134(){
   archiveWeeklyGoalV138(weekly,true);
   S.weeklyMemGoal=weekly;
   S.goal=S.goal||{};S.goal.pages=pages;
+  S.memorizationDays=[...document.querySelectorAll('[data-memorization-day-v211]:checked')].map(x=>+x.dataset.memorizationDayV211);
+  const until=document.getElementById('studyMemPauseUntilV211').value;
+  S.memorizationPause={enabled:document.getElementById('studyMemPauseV211').checked,until:until||null};
   S.reviewDailyCapacity=+document.getElementById('studyCapacityV134').value;
   S.reviewWeekMode=document.getElementById('studyWeekV134').value;
   S.reviewWeaknessMode=document.getElementById('studyFocusV134').value;
@@ -3194,7 +3213,7 @@ function renderTodayV50(){
   let pausedPlan=null;
   try{pausedPlan=JSON.parse(localStorage.getItem('durr-active-task-session')||'null');}catch(_){}
   if(list)list.innerHTML=tasks.map(t=>{const done=t.target>0&&t.done>=t.target,remain=(t.pages||[]).length,rec=['new','fix','near','far'].includes(t.id),first=t.page,loc=first?surahOfPage(first):null,
-    resume=rec&&remain&&pausedPlan?.task===t.id&&pausedPlan?.date===todayKey()&&Array.isArray(pausedPlan.pages)&&pausedPlan.pages.length;let sub=t.target===0?'لا يوجد مطلوب اليوم':done?'مكتمل لليوم':rec?(remain+' وجه'+(first?' · التالي: '+(loc?loc[1]+' · ':'')+first:'')):(t.done+' من '+t.target),action='';if(t.id==='halaqa')action='<button class="v50-task-action" data-v50-halaqa="1">'+(done?'مكتمل':'تسجيل الحضور')+'</button>';else if(t.extra)action='<button class="v50-task-action" data-extra-review-open-v111="'+esc(t.planId)+'" '+(!remain?'disabled':'')+'>'+(done?'مكتمل':'عرض الأوجه')+'</button>';else if(t.id==='tilawa'&&!S.khatma)action='<button class="v50-task-action" data-v50-route="khatma">إعداد الختمة</button>';else if(rec)action='<button class="v50-task-action" '+(remain?'data-v60-session="'+t.id+'"':'disabled')+'>'+(done?'مكتمل':resume?'استئناف الجلسة':t.done?'أكملي الجلسة':t.id==='new'?'ابدئي الحفظ':'ابدئي المراجعة')+'</button>';else action='<button class="v50-task-action" '+(first?'data-v50-mushaf="'+first+'" data-mode="'+(t.id==='tafsir'?'tafsir':'')+'" data-task="'+t.id+'"':'disabled')+'>'+(done?'مكتمل':t.id==='tafsir'?'فتح التفسير':'فتح المصحف')+'</button>';const progress=t.target?Math.min(100,Math.round((t.done/t.target)*100)):0;return '<div class="v50-glass v50-task v60-task'+(done?' done':'')+'"'+(['near','far'].includes(t.id)?' data-review-track-v210="'+t.id+'" role="button" tabindex="0" aria-label="تفاصيل '+t.label+'"':'')+'><div class="v50-task-icon" style="color:'+t.color+'">'+v50Svg(t.kind)+'</div><div class="v50-task-main"><b>'+t.label+'</b><small>'+sub+(t.id==='fix'&&t.target?' · يوميًا خلال مرحلة التثبيت':'')+'</small><div class="v60-mini-progress"><i style="width:'+progress+'%;background:'+t.color+'"></i></div></div>'+action+'</div>';}).join('');
+    resume=rec&&remain&&pausedPlan?.task===t.id&&pausedPlan?.date===todayKey()&&Array.isArray(pausedPlan.pages)&&pausedPlan.pages.length;let sub=t.target===0?(t.id==='new'&&!memorizationPausedV211()&&!memorizationDaysV211().includes(new Date(todayKey()+'T12:00:00').getDay())?'لا يوجد حفظ اليوم':t.id==='new'&&memorizationPausedV211()?'الحفظ متوقف مؤقتًا':'لا يوجد مطلوب اليوم'):done?'مكتمل لليوم':rec?(remain+' وجه'+(first?' · التالي: '+(loc?loc[1]+' · ':'')+first:'')):(t.done+' من '+t.target),action='';if(t.id==='halaqa')action='<button class="v50-task-action" data-v50-halaqa="1">'+(done?'مكتمل':'تسجيل الحضور')+'</button>';else if(t.extra)action='<button class="v50-task-action" data-extra-review-open-v111="'+esc(t.planId)+'" '+(!remain?'disabled':'')+'>'+(done?'مكتمل':'عرض الأوجه')+'</button>';else if(t.id==='tilawa'&&!S.khatma)action='<button class="v50-task-action" data-v50-route="khatma">إعداد الختمة</button>';else if(rec)action='<button class="v50-task-action" '+(remain?'data-v60-session="'+t.id+'"':'disabled')+'>'+(done?'مكتمل':resume?'استئناف الجلسة':t.done?'أكملي الجلسة':t.id==='new'?'ابدئي الحفظ':'ابدئي المراجعة')+'</button>';else action='<button class="v50-task-action" '+(first?'data-v50-mushaf="'+first+'" data-mode="'+(t.id==='tafsir'?'tafsir':'')+'" data-task="'+t.id+'"':'disabled')+'>'+(done?'مكتمل':t.id==='tafsir'?'فتح التفسير':'فتح المصحف')+'</button>';const progress=t.target?Math.min(100,Math.round((t.done/t.target)*100)):0;return '<div class="v50-glass v50-task v60-task'+(done?' done':'')+'"'+(['near','far'].includes(t.id)?' data-review-track-v210="'+t.id+'" role="button" tabindex="0" aria-label="تفاصيل '+t.label+'"':'')+'><div class="v50-task-icon" style="color:'+t.color+'">'+v50Svg(t.kind)+'</div><div class="v50-task-main"><b>'+t.label+'</b><small>'+sub+(t.id==='fix'&&t.target?' · يوميًا خلال مرحلة التثبيت':'')+'</small><div class="v60-mini-progress"><i style="width:'+progress+'%;background:'+t.color+'"></i></div></div>'+action+'</div>';}).join('');
   if(list){
    list.onclick=event=>{
     if(event.target.closest('button,a,input,select'))return;
@@ -5497,7 +5516,9 @@ function nextStageNewPagesV177(count){
  const limit=Math.max(0,Math.min(604,Math.floor(+count||0))),out=[],seen=new Set(),memorized=firstMemDateMapV50();
  if(!limit)return out;
  const stages=Array.isArray(S.stages)&&S.stages.length?S.stages:buildStagePath(S.profile?.pathDir||'up');
- for(const stage of stages)for(const juz of stageJuzListV177(stage.range)){
+ const stage=stages.find(x=>x.status==='current')||stages.find(x=>x.status!=='done');
+ if(!stage)return out;
+ for(const juz of stageJuzListV177(stage.range)){
   const bounds=juzDisplayPagesV207(juz);if(!bounds.length)continue;for(const p of bounds){
    if(seen.has(p))continue;seen.add(p);
    if(memorized[p])continue;
