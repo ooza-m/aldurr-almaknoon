@@ -3,7 +3,7 @@
   'use strict';
   const RECITERS=Object.freeze([
     {id:'maher',name:'ماهر المعيقلي',directory:'MaherAlMuaiqly128kbps'},
-    {id :'maher',name:'مشاري راشد العفاسي',directory:'Alafasy_128kbps'},
+    {id:'alafasy',name:'مشاري راشد العفاسي',directory:'Alafasy_128kbps'},
     {id:'husary',name:'محمود خليل الحصري',directory:'Husary_128kbps'},
     {id:'minshawi',name:'محمد صديق المنشاوي',directory:'Minshawy_Murattal_128kbps'},
     {id:'abdulbasit',name:'عبد الباسط عبد الصمد',directory:'Abdul_Basit_Murattal_192kbps'},
