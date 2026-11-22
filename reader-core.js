@@ -2,12 +2,12 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.DurrReader=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
   const RECITERS=Object.freeze([
-    {id:'alafasy',name:'مشاري راشد العفاسي',directory:'Alafasy_128kbps'},
+    {id:'maher',name:'ماهر المعيقلي',directory:'MaherAlMuaiqly128kbps'},
+    {id :'maher',name:'مشاري راشد العفاسي',directory:'Alafasy_128kbps'},
     {id:'husary',name:'محمود خليل الحصري',directory:'Husary_128kbps'},
     {id:'minshawi',name:'محمد صديق المنشاوي',directory:'Minshawy_Murattal_128kbps'},
     {id:'abdulbasit',name:'عبد الباسط عبد الصمد',directory:'Abdul_Basit_Murattal_192kbps'},
     {id:'hudhaify',name:'علي الحذيفي',directory:'Hudhaify_128kbps'},
-    {id:'maher',name:'ماهر المعيقلي',directory:'MaherAlMuaiqly128kbps'},
     {id:'sudais',name:'عبد الرحمن السديس',directory:'Abdurrahmaan_As-Sudais_192kbps'},
     {id:'shatri',name:'أبو بكر الشاطري',directory:'Abu_Bakr_Ash-Shaatree_128kbps'}
   ]);
@@ -46,9 +46,9 @@
     }
   }
   class AudioPlayer{
-    constructor({audioFactory,onChange,onVerse,onComplete,onError,reciter='alafasy',rate=1}={}){
+    constructor({audioFactory,onChange,onVerse,onComplete,onError,reciter='maher',rate=1}={}){
       this.audioFactory=audioFactory||(()=>new Audio());this.onChange=onChange||(()=>{});this.onVerse=onVerse||(()=>{});this.onComplete=onComplete||(()=>{});this.onError=onError||(()=>{});
-      this.reciter=RECITERS.some(r=>r.id===reciter)?reciter:'alafasy';this.rate=RATES.includes(+rate)?+rate:1;
+      this.reciter=RECITERS.some(r=>r.id===reciter)?reciter:'maher';this.rate=RATES.includes(+rate)?+rate:1;
       this.queue=[];this.index=0;this.status='idle';this.generation=0;this.completed=new Set();this.audio=null;this.scope='verse';this.page=0;
     }
     snapshot(){const a=this.audio,duration=Number(a&&a.duration)||0,current=Number(a&&a.currentTime)||0;return {generation:this.generation,queue:this.queue.slice(),index:this.index,key:this.queue[this.index]||'',status:this.status,reciter:this.reciter,rate:this.rate,scope:this.scope,page:this.page,current,duration,progress:this.queue.length?(this.index+(duration>0?Math.min(1,current/duration):0))/this.queue.length:0};}
