@@ -483,9 +483,9 @@ body>.sbubble.reader-floating-bubble::after{left:var(--bubble-tip-left,50%)!impo
 </style>
 <link rel="stylesheet" href="app-navigation.css?v=89">
 <link rel="stylesheet" href="reader-shell.css?v=176">
-<script src="reader-core.js?v=89"></script>
+<script src="reader-core.js?v=211"></script>
 <script src="audio-library.js?v=89"></script>
-<script src="reader-audio.js?v=90"></script>
+<script src="reader-audio.js?v=211"></script>
 <script src="phoneme-aligner.js?v=90"></script>
 <script src="recitation-core.js?v=103"></script>
 <script src="recitation-jobs.js?v=89"></script>
@@ -1342,6 +1342,7 @@ function syncMediaSessionV164(state){
       session.setPositionState({duration:state.duration,playbackRate:state.rate,position:Math.min(state.duration,Math.max(0,state.current))});
   }catch(_){/* Optional media controls must never interrupt Mushaf audio. */}
 }
+if(!LS('durr-audio-reciter-v211-migrated','')){if(LS('durr-audio-reciter','alafasy')==='alafasy')LSet('durr-audio-reciter','maher');LSet('durr-audio-reciter-v211-migrated','1');}
 const audioController=new DurrAudio.BufferedPlayer({
   reciter:LS('durr-audio-reciter','maher'),rate:+LS('durr-audio-rate','1'),
   onVerse:async (vk,state)=>{
