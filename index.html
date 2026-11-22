@@ -5513,18 +5513,18 @@ function stageJuzListV177(range){
  return [...new Set((latin.match(/\d+/g)||[]).map(Number).filter(x=>x>=1&&x<=30))];
 }
 function nextStageNewPagesV177(count){
- const limit=Math.max(0,Math.min(604,Math.floor(+count||0))),out=[],seen=new Set(),memorized=firstMemDateMapV50();
+ const limit=Math.max(0,Math.min(604,Math.floor(+count||0))),out=[],memorized=firstMemDateMapV50();
  if(!limit)return out;
  const stages=Array.isArray(S.stages)&&S.stages.length?S.stages:buildStagePath(S.profile?.pathDir||'up');
  const stage=stages.find(x=>x.status==='current')||stages.find(x=>x.status!=='done');
- if(!stage)return out;
- for(const juz of stageJuzListV177(stage.range)){
-  const bounds=juzDisplayPagesV207(juz);if(!bounds.length)continue;for(const p of bounds){
-   if(seen.has(p))continue;seen.add(p);
-   if(memorized[p])continue;
-   out.push(p);if(out.length===limit)return out;
-  }
- }
+ if(!stage)return out; // Do not start the next stage before explicit graduation.
+ const pages=[...new Set(stageJuzListV177(stage.range).flatMap(j=>juzDisplayPagesV207(j)))].filter(p=>p>=1&&p<=604).sort((a,b)=>a-b);
+ if(S.profile?.pathDir==='down')pages.reverse();
+ // The furthest previously memorized page is the progression cursor.
+ // Never send a learner back to the start of an already-progressed stage.
+ let cursor=-1;
+ for(let i=0;i<pages.length;i++)if(memorized[pages[i]])cursor=i;
+ for(let i=cursor+1;i<pages.length&&out.length<limit;i++)if(!memorized[pages[i]])out.push(pages[i]);
  return out;
 }
 
