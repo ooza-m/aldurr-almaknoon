@@ -2360,7 +2360,7 @@ function archivedWeeklyGoalV138(start){
 }
 function memorizationDaysV211(){
  const days=S.memorizationDays;
- return Array.isArray(days)?[...new Set(days.map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6))]:[1,2,3,4];
+ return Array.isArray(days)?[...new Set(days.map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6))]:(reviewWeekModeV126()==='daily'?[0,1,2,3,4,5,6]:[1,2,3,4]);
 }
 function memorizationPausedV211(day=todayKey()){
  const stop=S.memorizationPause;
