@@ -1166,7 +1166,7 @@ window.FIREBASE_CONFIG = {
        <div id="smartReview"></div><div id="weeklyAchievementV136" class="v50-glass v50-card" style="margin:12px 0"></div><div id="longTermProgressV139" class="v50-glass v50-card" style="margin:12px 0"></div><div id="detailedMemorizationV140" class="v50-glass v50-card" style="margin:12px 0"></div><div class="v50-glass v50-card" style="margin:12px 0;padding:13px"><b>تحليل مواضع الأخطاء</b><p class="hint">التحليل التفصيلي للسور والأوجه والآيات في سجل الأخطاء.</p><button type="button" class="btn btn-ghost btn-sm" data-v50-route="errors">فتح تحليل الأخطاء</button></div><div id="focusedVerseReviewsV143" class="v50-glass v50-card" style="margin:12px 0"></div><div id="studyPlanSettingsV134" class="v50-glass v50-card" style="margin:12px 0"></div><div id="dailyPageQueueV122" class="v50-glass v50-card" style="margin:12px 0"></div><div id="reviewForecastV124" class="v50-glass v50-card" style="margin:12px 0"></div><div id="teacherTestV127" class="v50-glass v50-card" style="margin:12px 0"></div><div id="teacherCatchupV129" class="v50-glass v50-card" style="margin:12px 0"></div>
       <div class="v50-section-head"><h2>مهام اليوم</h2><div style="display:flex;align-items:center;gap:8px"><button type="button" class="btn btn-ghost btn-sm" data-v50-route="planning" aria-label="تخصيص المهام" title="تخصيص المهام"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7.5 9 1.5 1.5L11.5 8M14 9h3M8 15h3m3 0h3"/></svg></button><button type="button" id="todayRefreshV50" aria-label="تحديث المهام" title="تحديث المهام"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M5.7 9a7 7 0 0 1 12-2L20 11M4 13l2.3 4a7 7 0 0 0 12-2"/></svg></button></div></div>
       <div class="v50-task-list" id="todayTasksV50"></div>
-      <div class="v72-manual-secondary"><span>أنجزتِ حفظًا أو مراجعة خارج التطبيق؟</span><button id="btnManualEntryV50" data-v50-route="manual">تسجيل يدوي</button></div>
+      <div class="v72-manual-secondary"><span>أنجزتِ حفظًا أو مراجعة؟</span><button id="btnManualEntryV50" data-v50-route="manual">تسجيل يدوي</button></div>
       <dialog id="wardReviewTrackDialogV210" class="ward-review-dialog-v210" aria-labelledby="wardReviewTrackTitleV210">
         <div class="ward-review-dialog-header-v210"><div><small>رحلتك مع المحفوظ</small><h2 id="wardReviewTrackTitleV210"></h2></div><button id="wardReviewTrackCloseV210" type="button" aria-label="إغلاق نافذة المراجعة">×</button></div>
         <div id="wardReviewRoadmap" class="ward-review-dialog-content-v210" aria-live="polite"></div>
@@ -1179,11 +1179,7 @@ window.FIREBASE_CONFIG = {
 
   <!-- ===== التسجيل اليدوي ===== -->
   <section class="tab-panel" id="tab-manual">
-    <div class="v67-subpage-head"><button class="v67-back" data-v50-route="today">‹</button><div><span>خيار احتياطي</span><h1>التسجيل اليدوي</h1><p>لما أُنجز خارج جلسات التطبيق فقط؛ أمّا جلسات المصحف فتُسجّل تلقائيًا.</p></div></div>
-    <div class="card v68-manual-note">
-      <b>الأصل هو التسجيل التلقائي</b>
-      <p>هذه الصفحة تضيف ما تم خارج التطبيق إلى السجل والخريطة، ولا تستبدل بيانات التسميع الدقيقة على مستوى الآيات.</p>
-    </div>
+    <div class="v67-subpage-head"><button class="v67-back" data-v50-route="today">‹</button><div><h1>التسجيل اليدوي</h1><p>سجّلي ما أنجزتِ من ورد الحفظ والمراجعة.</p></div></div>
     <div class="card">
       <div class="section-eyebrow">تسجيل النِّصاب</div>
       <h2><span class="em">✦</span> سجّلي وِردك</h2>
@@ -1444,7 +1440,7 @@ window.FIREBASE_CONFIG = {
         <button data-v50-route="errors"><span class="v181-more-content"><svg class="v181-more-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM12 9v4M12 16h.01"/></svg><span><b>سجل الأخطاء</b><small>المواضع المتكررة</small></span></span></button>
       </div></div>
       <div class="v70-more-section"><h3>أدوات</h3><div class="v70-more-list">
-        <button data-v50-route="manual"><span class="v181-more-content"><svg class="v181-more-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M5 16l8-10 4 4-8 10H5zM12 7l4 4M17 4l3 3"/></svg><span><b>التسجيل اليدوي</b><small>للجلسات التي تمت خارج التطبيق</small></span></span><i dir="ltr" aria-hidden="true">‹</i></button>
+        <button data-v50-route="manual"><span class="v181-more-content"><svg class="v181-more-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M5 16l8-10 4 4-8 10H5zM12 7l4 4M17 4l3 3"/></svg><span><b>التسجيل اليدوي</b><small>لتسجيل ورد الحفظ والمراجعة</small></span></span><i dir="ltr" aria-hidden="true">‹</i></button>
         <button id="freeRecitationReviewBtn" type="button"><span class="v181-more-content"><svg class="v181-more-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13M5 12h13M5 16h8M4 4h16v16H4z"/><path d="m16 16 2 2 3-4"/></svg><span><b>مراجعة ربط التسميع</b><small>الارتباطات المقترحة لجلسات التسميع الحر</small></span></span><i dir="ltr" aria-hidden="true">‹</i></button>
         <button id="moreSettingsBtn"><span class="v181-more-content"><svg class="v181-more-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span><b>الإعدادات</b><small>التفضيلات والحساب والنسخ الاحتياطية</small></span></span><i dir="ltr" aria-hidden="true">‹</i></button>
       </div></div>
@@ -2276,11 +2272,9 @@ function readingPinV86(){try{return new DurrReaderUI.Bookmarks(localStorage).lat
 function lastActivityPageV50(){const rs=[...(S.recitationSessions||[])].sort((a,b)=>(b.endedAt||0)-(a.endedAt||0))[0];if(rs&&rs.pages&&rs.pages.length){const p=rs.pages[rs.pages.length-1].page;if(p)return Math.max(1,Math.min(604,+p));}const logs=[...S.logs].sort((a,b)=>(b.date||'').localeCompare(a.date||''));for(const l of logs){const all=[...(l.memList||[]),...(l.revList||[])];for(let i=all.length-1;i>=0;i--){const r=(all[i].from&&all[i].to)?[all[i].from,all[i].to]:pagesOfSurah(all[i].surahId);if(r)return Math.max(1,Math.min(604,r[1]));}}return 1;}
 function nextNewPageV50(){return nextStageNewPagesV177(1)[0]||null;}
 function priorityV50(){
-  const buckets=reviewBucketsV50(),far=taskPagesV60('far'),near=taskPagesV60('near'),fresh=taskPagesV60('new');
-  if(far.length){const p=far[0],o=buckets.far.find(x=>x.p===p)||{},s=surahOfPage(p);return{page:p,title:'سورة '+s[1]+' · الوجه '+p,sub:o.days?'متأخر عن موعده '+o.days+' يومًا':'مراجعة بعيدة مستحقة اليوم',kind:'بعيدة',taskId:'far'};}
+  const buckets=reviewBucketsV50(),near=taskPagesV60('near');
   if(near.length){const p=near[0],o=buckets.near.find(x=>x.p===p)||{},s=surahOfPage(p);return{page:p,title:'سورة '+s[1]+' · الوجه '+p,sub:o.days?'متأخر عن موعده '+o.days+' يومًا':'مراجعة قريبة مستحقة اليوم',kind:'قريبة',taskId:'near'};}
-  if(fresh.length){const p=fresh[0],s=surahOfPage(p);return{page:p,title:'سورة '+s[1]+' · الوجه '+p,sub:'الحفظ الجديد المقرر لليوم',kind:'حفظ',taskId:'new'};}
-  const p=lastActivityPageV50();return{page:p,title:'اكتملت مهام الحفظ والمراجعة',sub:'يمكنك متابعة التلاوة أو التفسير من بقية مهام اليوم.',kind:'مكتمل',taskId:'free',complete:true};
+  return{title:'اكتملت المراجعة القريبة',sub:'يمكنك تسجيل بقية وردك من الحفظ والمراجعة.',kind:'قريبة',taskId:'near',complete:true};
 }
 /* v163 · العرض فقط: لا ندمج سجلين بمعرّف واحد ولا نعيد تشغيل آثارهما أثناء الاستعادة. */
 function uniqueRecitationSessionsV163(sessions){
@@ -3219,7 +3213,7 @@ function renderTodayV50(){
   const tasks=tasksV50(),recTasks=tasks.filter(t=>t.id==='new'||t.id==='near'||t.id==='far'||t.extra),recTarget=recTasks.reduce((n,t)=>n+Math.max(0,t.target||0),0),recDone=recTasks.reduce((n,t)=>n+Math.min(Math.max(0,t.done||0),Math.max(0,t.target||0)),0),pct=recTarget?Math.min(100,Math.round(recDone/recTarget*100)):100,r=37,c=2*Math.PI*r,off=c*(1-pct/100),ov=document.getElementById('todayOverviewV50'),remaining=recTasks.reduce((n,t)=>n+(t.pages||[]).length,0);
   if(ov)ov.innerHTML='<div class="v50-today-overview"><div class="v50-ring" style="width:100px;height:100px"><svg viewBox="0 0 100 100" style="width:100px;height:100px"><circle cx="50" cy="50" r="'+r+'" fill="none" stroke="rgba(94,58,77,.08)" stroke-width="9"/><circle cx="50" cy="50" r="'+r+'" fill="none" stroke="var(--clay)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'"/></svg><b style="font-size:1rem">'+pct+'%</b></div><div class="v50-task-legend"><div class="v60-today-title"><b>'+(remaining?'بقي '+remaining+' وجهًا للحفظ والمراجعة':'أنجزتِ مهام الحفظ والمراجعة')+'</b><small>هذه النسبة لا تخلط التلاوة والتفسير والحلقة مع أداء الحفظ.</small></div>'+recTasks.map(t=>'<div class="v50-legend-row"><i style="background:'+t.color+'"></i><span>'+t.label+'</span><b>'+t.done+'/'+t.target+'</b></div>').join('')+'</div></div>';
   const p=priorityV50(),pc=document.getElementById('todayPriorityV50'),pt=tasks.find(t=>t.id===(p.taskId||'')),canSession=pt&&pt.pages&&pt.pages.length;
-  if(pc)pc.innerHTML='<div class="v50-priority-top"><div class="v50-kicker">'+(p.complete?'الحفظ والمراجعة':'ابدئي من هنا')+'</div><span class="v50-badge">'+p.kind+'</span></div><h3>'+esc(p.title)+'</h3><p>'+esc(p.sub)+'</p>'+(p.complete?'<div class="v72-priority-done">بقية المهام المساندة موجودة أدناه.</div>':'<button class="v50-btn primary" style="width:100%" '+(canSession?'data-v60-session="'+p.taskId+'"':'data-v50-mushaf="'+p.page+'" data-mode="recite" data-task="'+(p.taskId||'free')+'"')+'>'+(canSession?'ابدئي الجلسة':'افتحي المصحف')+'</button>');
+  if(pc)pc.innerHTML='<div class="v50-priority-top"><div class="v50-kicker">'+(p.complete?'المراجعة القريبة':'ابدئي من هنا')+'</div><span class="v50-badge">'+p.kind+'</span></div><h3>'+esc(p.title)+'</h3><p>'+esc(p.sub)+'</p><button type="button" class="v50-btn primary" style="width:100%" data-v50-route="manual">سجّلي الورد</button>';
   const list=document.getElementById('todayTasksV50');
   renderCustomReviewTodayV111();
   let pausedPlan=null;
